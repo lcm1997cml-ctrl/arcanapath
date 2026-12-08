@@ -73,7 +73,7 @@ export default function SettingsPage() {
           {/* Header */}
           <section className="animate-fade-in">
             <h1 className="font-serif text-3xl font-semibold" style={{ color: "#e8e8e8" }}>設定</h1>
-            <p className="font-sans text-sm mt-1" style={{ color: "#9aabb8" }}>自訂你的 ArcanaPath 體驗</p>
+            <p className="font-sans text-sm mt-1" style={{ color: "#9aabb8" }}>自訂你的塔羅安卡體驗</p>
             <div className="divider-gold mt-4" />
           </section>
 

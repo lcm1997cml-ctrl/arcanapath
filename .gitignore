@@ -12,3 +12,5 @@ tsconfig.tsbuildinfo
 
 # Local Claude Code preview config
 .claude/launch.json
+.vercel
+.env*

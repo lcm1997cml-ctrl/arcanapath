@@ -75,7 +75,7 @@ export default function AdminPage() {
       {/* Header */}
       <nav className="flex justify-between items-center px-6 py-4 border-b border-amber-900/20">
         <Link href="/" className="text-amber-400 font-serif text-xl font-semibold">
-          ✦ ArcanaPath
+          ✦ 塔羅安卡
         </Link>
         <div className="text-amber-500/60 text-sm font-serif">後台管理</div>
         <Link href="/dashboard" className="text-amber-600/60 hover:text-amber-500 text-sm font-serif">

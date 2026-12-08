@@ -1,7 +1,7 @@
 "use client";
 // src/app/result/[id]/ResultClientPage.tsx — Mockup 2 design
 
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { ReadingResult, UserRole } from "@/types/reading";
 import ReadingSections from "@/components/ReadingSections";
@@ -9,6 +9,7 @@ import CheckoutPlanButtons from "@/components/CheckoutPlanButtons";
 import { buildShareImagePayloadFromReading, renderShareImageToDataUrlAsync } from "@/lib/shareImageCanvas";
 import TopNav from "@/components/TopNav";
 import SideNav from "@/components/SideNav";
+import { track } from "@/lib/analytics";
 
 interface ResultClientPageProps {
   id: string;
@@ -37,6 +38,18 @@ export default function ResultClientPage({
   const [shareToast, setShareToast] = useState("");
   const [downloadBusy, setDownloadBusy] = useState(false);
 
+  // Fire payment_completed once per reading after a verified unlock redirect.
+  useEffect(() => {
+    if (!isPaidQuery || !isUnlocked) return;
+    try {
+      const key = `arcana_paid_tracked_${id}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch { /* ignore */ }
+    track("payment_completed", { plan: paidPlan });
+    if (paidPlan === "88") track("membership_started", { plan: "88" });
+  }, [id, isPaidQuery, isUnlocked, paidPlan]);
+
   const paidLabelMap: Record<string, string> = {
     "19": "基本完整解讀",
     "39": "深入分析",
@@ -52,12 +65,12 @@ export default function ResultClientPage({
   }, []);
   const shareUrl = useMemo(() => `${shareOrigin}/r/${id}`, [shareOrigin, id]);
   const brandDomain = useMemo(
-    () => shareUrl.replace(/^https?:\/\//, "").split("/")[0] || "ArcanaPath",
+    () => shareUrl.replace(/^https?:\/\//, "").split("/")[0] || "塔羅安卡",
     [shareUrl]
   );
   const shareCopyRich = useMemo(() => {
     const h = (result.freeReading?.headline ?? "").trim();
-    return h ? `${h}\n${shareUrl}` : `ArcanaPath 塔羅 · 我的抽牌結果\n${shareUrl}`;
+    return h ? `${h}\n${shareUrl}` : `塔羅安卡 · 我的抽牌結果\n${shareUrl}`;
   }, [result, shareUrl]);
   const platformUrls = useMemo(
     () => ({
@@ -75,9 +88,10 @@ export default function ResultClientPage({
   }, []);
 
   const handleShare = useCallback(async () => {
+    track("share_clicked", { method: "native" });
     if (typeof navigator !== "undefined" && navigator.share) {
       navigator
-        .share({ title: "ArcanaPath 塔羅", text: shareCopyRich, url: shareUrl || undefined })
+        .share({ title: "塔羅安卡", text: shareCopyRich, url: shareUrl || undefined })
         .catch(() => {});
       notifyShared();
       return;
@@ -88,6 +102,7 @@ export default function ResultClientPage({
 
   const handlePlatformShare = useCallback(
     (url: string) => {
+      track("share_clicked", { method: "platform" });
       window.open(url, "_blank", "noopener,noreferrer");
       notifyShared();
     },
@@ -96,6 +111,7 @@ export default function ResultClientPage({
 
   const handleDownloadImage = useCallback(async () => {
     setDownloadBusy(true);
+    track("share_clicked", { method: "image" });
     try {
       const payload = buildShareImagePayloadFromReading(result, brandDomain);
       const dataUrl = await renderShareImageToDataUrlAsync(payload);
@@ -106,7 +122,7 @@ export default function ResultClientPage({
       }
       const a = document.createElement("a");
       a.href = dataUrl;
-      a.download = "arcanapath-result-share.png";
+      a.download = "tarot-anka-result-share.png";
       a.click();
       setShareToast("圖片已下載");
       setTimeout(() => setShareToast(""), 2200);

@@ -13,7 +13,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center">
           <Link href="/" className="text-amber-500 font-serif text-2xl font-semibold">
-            ✦ ArcanaPath
+            ✦ 塔羅安卡
           </Link>
           <p className="text-amber-500/50 text-sm font-serif mt-2">會員系統稍後推出</p>
           <p className="text-amber-600/40 text-xs font-serif mt-1">

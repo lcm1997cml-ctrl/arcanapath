@@ -1,50 +1,17 @@
 // =============================================================
 // src/lib/ai/reading.ts
-// Legacy-compatible AI reading engine with upgraded persona.
+// Legacy-compatible AI reading engine. Persona 「安卡」 + prompt hierarchy
+// live in src/lib/ai/prompt.ts.
 // =============================================================
 
 import { nanoid } from "nanoid";
 import OpenAI from "openai";
 import type { DrawnCard, Topic, ReadingResult } from "@/types/reading";
 import { normalizeResult } from "@/lib/reading/normalize";
+import { buildReadingMessages, containsPromptLeak, hasRequiredReadingShape, type QuestionType, type ReadingMessages } from "@/lib/ai/prompt";
 
-export type QuestionType = "love" | "career" | "money" | "life";
-
-const LOVE_KEYWORDS = [
-  "出軌", "偷食", "忠誠", "感情", "關係", "男朋友", "女朋友", "伴侶", "第三者", "曖昧", "分手",
-  "復合", "結婚", "拍拖", "真心", "鍾意我", "喜歡我", "愛情",
-];
-
-const CAREER_KEYWORDS = [
-  "工作", "轉工", "升職", "事業", "老闆", "公司", "創業", "見工", "面試", "前途", "職場",
-  "發展", "辭職", "合作",
-];
-
-const MONEY_KEYWORDS = [
-  "財運", "金錢", "收入", "賺錢", "投資", "生意", "偏財", "正財", "回報", "資產", "股票",
-  "crypto", "加密貨幣", "錢途", "財務",
-];
-
-const TAROT_MASTER_PERSONA = `你是一名有15年經驗的塔羅占卜師，長期為客人解讀感情、事業、財運與人生問題。
-你說話自然、像真人，不像機械式AI。你會根據客人的問題核心來解牌，不會只做抽象牌義說明。
-
-你的風格：
-- 有洞察力
-- 直接但不粗俗
-- 會指出盲點
-- 重視問題本身
-- 用繁體中文
-- 帶少少香港口語感，但不要俗氣
-- 不空泛、不官腔、不講放諸四海皆準的廢話
-
-最重要規則：
-- 每段都要連回客人的問題
-- 不可以只解釋牌義
-- 不可以只講 generic 正能量
-- 要有「真人塔羅師傅在解牌」的感覺
-- 不要講以下空泛句式：你有資源要相信自己、你要保持正面、宇宙會帶領你、順其自然就好
-- 必須先直接回答問題，再做分析
-- 回覆必須是純 JSON，不要 markdown。`;
+export type { QuestionType } from "@/lib/ai/prompt";
+export { detectQuestionType } from "@/lib/ai/prompt";
 
 // OpenRouter requires provider-prefixed model IDs ("openai/gpt-4o-mini").
 // Same model/cost as before; override with OPENROUTER_MODEL (not a secret).
@@ -57,198 +24,6 @@ const client = new OpenAI({
   timeout: 25_000,
   maxRetries: 0, // retry handled in generateReading (also covers bad JSON)
 });
-
-function includesAny(text: string, words: string[]): boolean {
-  return words.some((w) => text.includes(w.toLowerCase()));
-}
-
-// 新增函數：detectQuestionType
-export function detectQuestionType(question: string): QuestionType {
-  const q = question.toLowerCase();
-  if (includesAny(q, LOVE_KEYWORDS)) return "love";
-  if (includesAny(q, CAREER_KEYWORDS)) return "career";
-  if (includesAny(q, MONEY_KEYWORDS)) return "money";
-  return "life";
-}
-
-function cardLines(cards: DrawnCard[]): string {
-  return cards
-    .map((dc, i) => {
-      const orientation = dc.reversed ? "逆位" : "正位";
-      const meaning = dc.reversed ? dc.card.meaning_reversed : dc.card.meaning_upright;
-      const keywords = (dc.reversed ? dc.card.keywords_reversed : dc.card.keywords).join("、");
-      return `第${i + 1}張（${dc.position}）：${dc.card.name_zh}（${orientation}）
-- 牌義：${meaning}
-- 關鍵詞：${keywords}`;
-    })
-    .join("\n");
-}
-
-function baseOutputSchema() {
-  return `回覆必須是純 JSON，不要 markdown，所有欄位必填：
-{
-  "directAnswer": "1-2句直接回答問題",
-  "freeReading": {
-    "headline": "2-3句：先直接答問題，再補背景原因",
-    "mainAxis": "6-9句整體解讀，緊扣問題核心矛盾與盲點",
-    "cardReadings": [
-      { "position": "過去", "cardName": "牌名", "interpretation": "4-6句，過去位如何形成現在問題根源" },
-      { "position": "現在", "cardName": "牌名", "interpretation": "4-6句，當下核心拉扯與風險" },
-      { "position": "未來", "cardName": "牌名", "interpretation": "4-6句，維持現況vs改變的兩種走向" }
-    ],
-    "nextStep": "2-4句具體可執行建議，有次序"
-  },
-  "coreReminder": "1-2句核心真相，尖銳不粗俗",
-  "deepReading": {
-    "psychologicalBreakdown": "深層心理拆解10-14句（付費重點）",
-    "hiddenTruth": "牌面背後真相8-12句，含對方視角",
-    "actionAdvice": "5步具體行動，每步1-2句含風險提示",
-    "hardQuestion": "最應面對的核心問題"
-  },
-  "timelineReport": {
-    "shortTerm": "1-4週，4-6句",
-    "midTerm": "1-3月，4-6句",
-    "longTerm": "3月以上，4-6句"
-  },
-  "qaBonus": [
-    { "question": "延伸問題", "answer": "3-5句" },
-    { "question": "延伸問題", "answer": "3-5句" },
-    { "question": "延伸問題", "answer": "3-5句" }
-  ]
-}
-規則：每段緊扣客人問題；付費區比免費區深入3-5倍；避免空泛正能量；保持師傅風格。`;
-}
-
-// 新增函數：loveReadingPrompt
-export function loveReadingPrompt(question: string, cards: DrawnCard[]): string {
-  return `主題：感情
-客人問題：${question}
-三張牌：
-${cardLines(cards)}
-
-請重點分析：
-- 對方是否有隱瞞
-- 是否有誘惑或第三者跡象
-- 信任程度
-- 對方真實想法
-- 這段關係最核心問題
-- 未來走向
-- 應該繼續投入、觀察、攤牌，還是抽身
-
-如果問題是「佢有冇出軌」或同類，唔好逃避回答。即使唔能100%斷言，都要按牌面直說：
-- 暫時未見明顯背叛牌象，或
-- 關係中有隱瞞與不透明，或
-- 誘惑很重，需要提高警覺。
-
-寫作深度要求：
-- 免費可見部分要夠完整，不可只得幾句空話。
-- 深度區請詳細分析「隱瞞來源、互動證據、信任裂痕如何累積、未來分岔」。
-- 第一段必須是【塔羅結論】，直接回答問題（例如忠誠、隱瞞、誘惑風險高低）。
-
-${baseOutputSchema()}`;
-}
-
-// 新增函數：careerReadingPrompt
-export function careerReadingPrompt(question: string, cards: DrawnCard[]): string {
-  return `主題：事業
-客人問題：${question}
-三張牌：
-${cardLines(cards)}
-
-請重點分析：
-- 現在工作狀況是否值得繼續
-- 轉工/升職/出手時機
-- 有沒有新機會正在成形
-- 目前阻力是什麼
-- 應主動還是觀望
-- 未來1-3個月走勢
-- 這次決定對長遠發展是否有利
-
-語氣像師傅幫客人睇前路，不是HR顧問口吻。
-
-寫作深度要求：
-- 免費可見部分要清晰交代核心判斷與當下重點。
-- 深度區要具體寫清楚：時機、阻力來源、若不行動的成本、若行動的代價與回報。
-- 第一段必須是【塔羅結論】，直接回答工作/機會/發展判斷。
-
-${baseOutputSchema()}`;
-}
-
-// 新增函數：moneyReadingPrompt
-export function moneyReadingPrompt(question: string, cards: DrawnCard[]): string {
-  return `主題：財運
-客人問題：${question}
-三張牌：
-${cardLines(cards)}
-
-請重點分析：
-- 財運整體走勢
-- 現在是否適合投資/冒險
-- 有沒有眼前機會
-- 有否風險、過度樂觀或資金漏洞
-- 屬偏財、正財，還是保守累積型
-- 短期財務壓力
-- 長線是否值得投入
-
-涉及投資時，要回答時機是否成熟、是否值得出手、是否應保守。
-
-寫作深度要求：
-- 免費可見部分要講清短線判斷。
-- 深度區要完整拆解風險結構：資金漏洞、錯判來源、節奏控制、短中長線策略差異。
-- 第一段必須是【塔羅結論】，直接回答投資/風險/財運判斷。
-
-${baseOutputSchema()}`;
-}
-
-// 新增函數：lifeReadingPrompt
-export function lifeReadingPrompt(question: string, cards: DrawnCard[]): string {
-  return `主題：人生方向
-客人問題：${question}
-三張牌：
-${cardLines(cards)}
-
-請重點分析：
-- 客人目前人生卡在哪裡
-- 最需要看清的核心課題
-- 是否該做出改變
-- 真正盲點在哪裡
-- 現階段應向內整理還是向外推進
-- 下一步最重要行動方向
-
-回答要有深度，像師傅真的看見客人當下狀態。
-
-寫作深度要求：
-- 免費可見部分要指出核心卡點與方向。
-- 深度區要講透：卡點成因、盲點、改變門檻、具體過渡步驟。
-- 第一段必須是【塔羅結論】，直接回答是否應改變、向內整理或向外推進。
-
-${baseOutputSchema()}`;
-}
-
-const STYLE_VARIATIONS = [
-  "開場先俾一句判斷，再拆解原因。",
-  "先點出客人最容易忽略的盲點，再講牌面脈絡。",
-  "先交代結論，再說明過去-現在-未來的推進邏輯。",
-  "先回應問題核心，再提出一個可執行的轉向。",
-];
-
-function selectPrompt(
-  question: string,
-  cards: DrawnCard[]
-): { type: QuestionType; prompt: string; templateName: string } {
-  const type = detectQuestionType(question);
-  const variation = STYLE_VARIATIONS[Math.floor(Math.random() * STYLE_VARIATIONS.length)];
-  if (type === "love") {
-    return { type, templateName: "loveReadingPrompt", prompt: `${loveReadingPrompt(question, cards)}\n\n風格變化要求：${variation}` };
-  }
-  if (type === "career") {
-    return { type, templateName: "careerReadingPrompt", prompt: `${careerReadingPrompt(question, cards)}\n\n風格變化要求：${variation}` };
-  }
-  if (type === "money") {
-    return { type, templateName: "moneyReadingPrompt", prompt: `${moneyReadingPrompt(question, cards)}\n\n風格變化要求：${variation}` };
-  }
-  return { type, templateName: "lifeReadingPrompt", prompt: `${lifeReadingPrompt(question, cards)}\n\n風格變化要求：${variation}` };
-}
 
 function mockByType(question: string, cards: DrawnCard[], type: QuestionType): Record<string, unknown> {
   const [c0, c1, c2] = cards;
@@ -339,14 +114,9 @@ function mockByType(question: string, cards: DrawnCard[], type: QuestionType): R
   };
 }
 
-async function callOpenAI(prompt: string): Promise<Record<string, unknown>> {
+async function callOpenAI(messages: ReadingMessages["messages"]): Promise<Record<string, unknown>> {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new Error("OPENROUTER_API_KEY not configured");
-
-  const messages = [
-    { role: "system" as const, content: TAROT_MASTER_PERSONA },
-    { role: "user" as const, content: prompt },
-  ];
 
   const completion = await client.chat.completions.create(
     {
@@ -362,7 +132,7 @@ async function callOpenAI(prompt: string): Promise<Record<string, unknown>> {
     {
       headers: {
         "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "",
-        "X-Title": "ArcanaPath",
+        "X-Title": "Tarot Anka",
       },
     }
   );
@@ -382,7 +152,17 @@ async function callOpenAI(prompt: string): Promise<Record<string, unknown>> {
   const raw = choice?.message?.content ?? "";
   const clean = raw.replace(/```json|```/g, "").trim();
   if (!clean) throw new Error("AI returned empty content");
-  return JSON.parse(clean) as Record<string, unknown>;
+  const parsed = JSON.parse(clean) as Record<string, unknown>;
+  // Persona / prompt-injection guard: never return text that echoes the
+  // system prompt. Throwing triggers the single retry, then the friendly error.
+  if (containsPromptLeak(parsed)) {
+    console.error("[AI] rejected response: system prompt leak markers detected");
+    throw new Error("AI response rejected (prompt leak)");
+  }
+  if (!hasRequiredReadingShape(parsed)) {
+    throw new Error("AI response missing required fields");
+  }
+  return parsed;
 }
 
 type GenerateReadingOpts = {
@@ -433,7 +213,7 @@ export async function generateReading(
 
   const hasOpenRouterKey = !!process.env.OPENROUTER_API_KEY;
   const useMock = !hasOpenRouterKey || process.env.USE_MOCK_AI === "true";
-  const { type, prompt, templateName } = selectPrompt(question, cards);
+  const { type, templateName, messages } = buildReadingMessages(question, cards);
   console.log("[AI] using model", useMock ? "mock" : AI_MODEL);
   console.log("QUESTION TYPE:", type);
   console.log("PROMPT TEMPLATE:", templateName);
@@ -446,11 +226,11 @@ export async function generateReading(
     raw = mockByType(question, cards, type);
   } else {
     try {
-      raw = await callOpenAI(prompt);
+      raw = await callOpenAI(messages);
     } catch (err) {
       console.error("[ai/reading] first attempt failed, retrying once:", err);
       try {
-        raw = await callOpenAI(prompt);
+        raw = await callOpenAI(messages);
       } catch (err2) {
         console.error("[ai/reading] AI failed:", err2);
         // Previously a canned mock was saved as the user's real reading

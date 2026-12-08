@@ -6,7 +6,7 @@ import SideNav from "@/components/SideNav";
 const SECTIONS = [
   {
     title: "我們收集的資料",
-    body: "當你使用 ArcanaPath 時，我們僅收集使用服務所必需的最少量資料：你輸入的占卜問題、選取的主題分類，以及你的瀏覽器生成的匿名訪客識別符（存儲於 Cookie）。如果你選擇提供電郵地址，我們會將其用於發送獎勵次數或恢復你的使用權限。",
+    body: "當你使用塔羅安卡時，我們僅收集使用服務所必需的最少量資料：你輸入的占卜問題、選取的主題分類，以及你的瀏覽器生成的匿名訪客識別符（存儲於 Cookie）。如果你選擇提供電郵地址，我們會將其用於發送獎勵次數或恢復你的使用權限。",
   },
   {
     title: "我們如何使用資料",
@@ -60,7 +60,7 @@ export default function PrivacyPage() {
             style={{ background: "rgba(19,25,32,0.7)", border: "1px solid rgba(233,195,73,0.1)" }}
           >
             <p className="font-sans text-sm leading-relaxed" style={{ color: "#9aabb8" }}>
-              ArcanaPath 致力於保護你的隱私。本政策解釋我們如何收集、使用和保護你使用我們服務時提供的資料。
+              塔羅安卡致力於保護你的隱私。本政策解釋我們如何收集、使用和保護你使用我們服務時提供的資料。
               我們相信你的靈性旅程是神聖的，你的資料同樣如此。
             </p>
           </div>

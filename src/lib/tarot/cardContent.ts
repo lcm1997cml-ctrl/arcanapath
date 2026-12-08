@@ -1,6 +1,6 @@
 // src/lib/tarot/cardContent.ts
 // Editorial content for the tarot card meaning pages (/tarot/cards/[slug]).
-// Covers the 22 Major Arcana — the cards ArcanaPath's draw currently uses.
+// Covers the 22 Major Arcana — the cards 塔羅安卡's draw currently uses.
 // Card id matches src/lib/tarot/deck.json.
 
 export type YesNo = "是" | "傾向是" | "未定" | "傾向否" | "否";
@@ -471,3 +471,15 @@ export function getCardContentBySlug(slug: string): CardContent | undefined {
 export function getCardContentById(id: number): CardContent | undefined {
   return CARD_CONTENT.find((c) => c.id === id);
 }
+
+/**
+ * Thematically related major arcana for each card (by id) — used for the
+ * "相關牌" internal links on card pages. Curated, not random.
+ */
+export const RELATED_CARDS: Record<number, number[]> = {
+  0: [1, 21, 10], 1: [0, 2, 7], 2: [18, 9, 1], 3: [4, 17, 19], 4: [3, 5, 7],
+  5: [4, 2, 14], 6: [3, 15, 19], 7: [1, 8, 4], 8: [11, 7, 14], 9: [2, 12, 17],
+  10: [0, 13, 21], 11: [20, 8, 4], 12: [9, 13, 14], 13: [16, 20, 12], 14: [8, 5, 17],
+  15: [6, 16, 18], 16: [13, 15, 17], 17: [16, 19, 14], 18: [2, 15, 17], 19: [17, 3, 21],
+  20: [11, 13, 21], 21: [0, 19, 20],
+};

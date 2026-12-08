@@ -10,7 +10,7 @@ import { PRICING_TIERS } from "@/lib/pricing";
 import { SITE_DESCRIPTION } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
-  title: { absolute: "AI塔羅占卜｜免費三張牌塔羅解讀・感情事業人生｜ArcanaPath" },
+  title: { absolute: "AI塔羅占卜｜免費三張牌塔羅解讀・感情事業人生｜塔羅安卡 Tarot Anka" },
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
 };

@@ -1,4 +1,4 @@
-// /ai-tarot — explains AI tarot & how ArcanaPath differs from a chatbot.
+// /ai-tarot — explains AI tarot & how 塔羅安卡 differs from a chatbot.
 import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -8,7 +8,7 @@ import { TIER } from "@/lib/pricing";
 export const metadata: Metadata = {
   title: "AI塔羅是什麼？AI塔羅占卜和ChatGPT有什麼分別",
   description:
-    "AI塔羅占卜如何運作？ArcanaPath 讓你親手抽牌（含正逆位），再按過去・現在・未來牌陣與你的問題，生成結構化 AI 塔羅解讀。了解它和直接問 ChatGPT 的分別、免費與完整解讀內容。",
+    "AI塔羅占卜如何運作？塔羅安卡讓你親手抽牌（含正逆位），再按過去・現在・未來牌陣與你的問題，生成結構化 AI 塔羅解讀。了解它和直接問 ChatGPT 的分別、免費與完整解讀內容。",
   alternates: { canonical: "/ai-tarot" },
 };
 
@@ -21,13 +21,13 @@ export default function AiTarotPage() {
         intro={
           <p>
             AI 塔羅 = 你親手抽的塔羅牌 + 為你的問題而寫的解讀。
-            ArcanaPath 不是一般聊天機械人：牌面先決定方向，AI 再根據牌義、正逆位、牌陣位置與你的具體處境，
+            塔羅安卡不是一般聊天機械人：牌面先決定方向，AI 再根據牌義、正逆位、牌陣位置與你的具體處境，
             給你一份有結構、可行動的解讀。
           </p>
         }
       />
 
-      <Section title="ArcanaPath 如何運作？">
+      <Section title="塔羅安卡如何運作？">
         <ol className="space-y-3">
           {[
             ["輸入問題", "選擇感情、事業、財運或人生主題，寫下你真正想問的事。"],
@@ -47,7 +47,7 @@ export default function AiTarotPage() {
         <div className="overflow-x-auto rounded-2xl border border-secondary/15">
           <table className="w-full min-w-[480px] text-sm">
             <thead className="bg-surface-container text-left text-on-surface">
-              <tr><th className="p-3 font-semibold"> </th><th className="p-3 font-semibold">一般 AI 聊天</th><th className="p-3 font-semibold text-secondary">ArcanaPath AI塔羅</th></tr>
+              <tr><th className="p-3 font-semibold"> </th><th className="p-3 font-semibold">一般 AI 聊天</th><th className="p-3 font-semibold text-secondary">塔羅安卡 AI塔羅</th></tr>
             </thead>
             <tbody className="divide-y divide-secondary/10">
               {[
@@ -91,7 +91,7 @@ export default function AiTarotPage() {
       <Section title="AI 塔羅的限制">
         <p>
           塔羅與 AI 都不能保證未來，也不能代替醫療、法律或財務等專業意見。
-          ArcanaPath 的定位是幫你整理思緒、看見盲點、作出更清醒的選擇——最後的決定，永遠在你手上。
+          塔羅安卡的定位是幫你整理思緒、看見盲點、作出更清醒的選擇——最後的決定，永遠在你手上。
         </p>
       </Section>
 

@@ -9,7 +9,7 @@ import { jsonLd } from "@/lib/seo/site";
 export const metadata: Metadata = {
   title: "塔羅占卜常見問題｜塔羅牌準嗎？AI塔羅是什麼？",
   description:
-    "塔羅牌準嗎？AI塔羅和 ChatGPT 有什麼分別？感情塔羅怎樣問、可以問前任嗎、免費和完整解讀有何不同？ArcanaPath 塔羅占卜常見問題解答。",
+    "塔羅牌準嗎？AI塔羅和 ChatGPT 有什麼分別？感情塔羅怎樣問、可以問前任嗎、免費和完整解讀有何不同？塔羅安卡塔羅占卜常見問題解答。",
   alternates: { canonical: "/faq" },
 };
 
