@@ -21,6 +21,25 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Brand domain: send old vercel.app URLs and www to https://tarotanka.com.
+  // /api/* is excluded so the Stripe webhook (still registered on the old
+  // domain) and other API calls are never redirected.
+  async redirects() {
+    return [
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "arcanapath-two.vercel.app" }],
+        destination: "https://tarotanka.com/:path",
+        permanent: true,
+      },
+      {
+        source: "/:path((?!api/).*)",
+        has: [{ type: "host", value: "www.tarotanka.com" }],
+        destination: "https://tarotanka.com/:path",
+        permanent: true,
+      },
+    ];
+  },
   // Allow large JSON imports
   webpack: (config) => {
     config.resolve.alias = {
