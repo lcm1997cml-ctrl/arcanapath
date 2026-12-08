@@ -1,13 +1,13 @@
 // src/app/layout.tsx
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, jsonLd } from "@/lib/seo/site";
+import { LEGACY_SITE_NAME, SITE_DESCRIPTION, SITE_NAME, SITE_NAME_EN, SITE_URL, jsonLd } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "AI塔羅占卜｜免費三張牌塔羅解讀・感情事業人生｜ArcanaPath",
-    template: "%s｜ArcanaPath AI塔羅",
+    default: "AI塔羅占卜｜免費三張牌塔羅解讀・感情事業人生｜塔羅安卡 Tarot Anka",
+    template: "%s｜塔羅安卡",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
@@ -17,13 +17,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     locale: "zh_HK",
     url: SITE_URL,
-    title: "ArcanaPath｜AI塔羅占卜・感情與人生問題解讀",
+    title: "塔羅安卡｜AI塔羅占卜・感情與人生問題解讀",
     description: SITE_DESCRIPTION,
-    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 800, alt: "ArcanaPath AI 塔羅占卜" }],
+    images: [{ url: "/images/og-cover.jpg", width: 1200, height: 800, alt: "塔羅安卡 Tarot Anka AI 塔羅占卜" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "ArcanaPath｜AI塔羅占卜",
+    title: "塔羅安卡｜AI塔羅占卜",
     description: SITE_DESCRIPTION,
     images: ["/images/og-cover.jpg"],
   },
@@ -42,6 +42,7 @@ const siteJsonLd = [
     "@context": "https://schema.org",
     "@type": "Organization",
     name: SITE_NAME,
+    alternateName: [SITE_NAME_EN, LEGACY_SITE_NAME],
     url: SITE_URL,
     logo: `${SITE_URL}/icon.svg`,
   },
@@ -49,7 +50,7 @@ const siteJsonLd = [
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    alternateName: ["ArcanaPath AI塔羅", "ArcanaPath 塔羅占卜"],
+    alternateName: [SITE_NAME_EN, "TarotAnka", LEGACY_SITE_NAME],
     url: SITE_URL,
     inLanguage: "zh-HK",
   },

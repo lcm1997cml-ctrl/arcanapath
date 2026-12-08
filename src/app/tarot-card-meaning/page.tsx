@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { CARD_CONTENT } from "@/lib/tarot/cardContent";
 import { getCardById } from "@/lib/tarot/utils";
+import { TopicLinks } from "@/components/content/CardTopicList";
 import { ContentShell, PageHeader, Panel, ReadingCta, Section } from "@/components/content/ContentShell";
 
 export const metadata: Metadata = {
@@ -22,7 +23,7 @@ export default function TarotCardMeaningHub() {
         intro={
           <p>
             一副塔羅牌有 78 張，其中 22 張「大阿爾克那」代表人生重要課題與轉折。
-            以下整理每張大牌的正位、逆位、感情、事業與 Yes/No 意思。ArcanaPath 的 AI 占卜目前亦使用這 22 張大牌抽牌。
+            以下整理每張大牌的正位、逆位、感情、事業與 Yes/No 意思。塔羅安卡的 AI 占卜目前亦使用這 22 張大牌抽牌。
           </p>
         }
       />
@@ -85,6 +86,7 @@ export default function TarotCardMeaningHub() {
       </Section>
 
       <ReadingCta />
+      <TopicLinks current="/tarot-card-meaning" />
     </ContentShell>
   );
 }

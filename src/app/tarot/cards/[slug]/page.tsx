@@ -3,10 +3,10 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CARD_CONTENT, getCardContentBySlug } from "@/lib/tarot/cardContent";
+import { CARD_CONTENT, RELATED_CARDS, getCardContentById, getCardContentBySlug } from "@/lib/tarot/cardContent";
 import { getCardById, getCardImagePath } from "@/lib/tarot/utils";
 import { ContentShell, FaqList, Panel, ReadingCta, Section, faqJsonLd } from "@/components/content/ContentShell";
-import { absoluteUrl, jsonLd } from "@/lib/seo/site";
+import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/seo/site";
 
 export const dynamicParams = false;
 
@@ -24,11 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${card.name_zh}牌意思｜正逆位・感情・Yes or No｜${card.name}`;
   const description = `${card.name_zh}（${card.name}）塔羅牌意思：${content.essence}。完整解說正位、逆位、感情、事業、財運、未來與 Yes/No 答案。`;
   return {
-    title: { absolute: `${title}｜ArcanaPath` },
+    title: { absolute: `${title}｜塔羅安卡` },
     description,
     alternates: { canonical: `/tarot/cards/${slug}` },
     openGraph: {
-      title: `${card.name_zh}塔羅牌意思｜ArcanaPath`,
+      title: `${card.name_zh}塔羅牌意思｜塔羅安卡`,
       description,
       url: `/tarot/cards/${slug}`,
       type: "article",
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: `${card.name_zh}塔羅牌意思｜ArcanaPath`,
+      title: `${card.name_zh}塔羅牌意思｜塔羅安卡`,
       description,
       images: [getCardImagePath(card.image)],
     },
@@ -62,8 +62,8 @@ export default async function CardPage({ params }: Props) {
     description: content.essence,
     image: absoluteUrl(getCardImagePath(card.image)),
     inLanguage: "zh-HK",
-    author: { "@type": "Organization", name: "ArcanaPath" },
-    publisher: { "@type": "Organization", name: "ArcanaPath" },
+    author: { "@type": "Organization", name: SITE_NAME },
+    publisher: { "@type": "Organization", name: SITE_NAME },
     mainEntityOfPage: absoluteUrl(`/tarot/cards/${slug}`),
   };
 
@@ -147,6 +147,29 @@ export default async function CardPage({ params }: Props) {
 
       <Section title="常見問題">
         <FaqList items={content.faq} />
+      </Section>
+
+      <Section title={`與${card.name_zh}相關的牌`}>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {(RELATED_CARDS[content.id] ?? []).map((rid) => {
+            const rc = getCardContentById(rid);
+            const rcard = getCardById(rid);
+            if (!rc || !rcard) return null;
+            return (
+              <Link key={rc.slug} href={`/tarot/cards/${rc.slug}`} className="rounded-xl border border-secondary/15 p-4 hover:border-secondary/40">
+                <span className="block font-semibold text-secondary">{rcard.name_zh}</span>
+                <span className="mt-1 block text-sm text-on-surface-variant">{rc.essence}</span>
+              </Link>
+            );
+          })}
+        </div>
+        <p className="text-sm">
+          按主題延伸閱讀：<Link href="/love-tarot" className="text-secondary hover:underline">感情</Link>・
+          <Link href="/career-tarot" className="text-secondary hover:underline">事業</Link>・
+          <Link href="/money-tarot" className="text-secondary hover:underline">財運</Link>・
+          <Link href="/future-tarot" className="text-secondary hover:underline">未來</Link>・
+          <Link href="/yes-no-tarot" className="text-secondary hover:underline">Yes/No</Link>
+        </p>
       </Section>
 
       <nav aria-label="其他塔羅牌" className="mt-12 grid grid-cols-2 gap-3 text-sm">

@@ -59,7 +59,7 @@ export default function TopNav({ remainingCount }: TopNavProps) {
           className="font-headline-md text-secondary tracking-widest"
           style={{ fontFamily: "'Playfair Display', serif", fontSize: 22 }}
         >
-          ArcanaPath
+          塔羅安卡
         </span>
       </Link>
 

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { cache } from "react";
 import { getReading as getReadingRaw } from "@/lib/store";
+import { SITE_URL } from "@/lib/seo/site";
 
 const getReading = cache(async (id: string) => getReadingRaw(id));
 
@@ -17,16 +18,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const result = await getReading(id);
   const q = (result?.question ?? "免費塔羅占卜結果").replace(/\s+/g, " ").trim().slice(0, 70);
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://arcanapath.com").replace(/\/$/, "");
+  const appUrl = SITE_URL;
   return {
-    title: `免費塔羅占卜結果｜ArcanaPath`,
+    title: `免費塔羅占卜結果｜塔羅安卡`,
     description: `免費三張牌塔羅占卜與 AI 解讀：${q}`,
     alternates: { canonical: `${appUrl}/r/${id}` },
     // Shared personal readings stay out of Google (privacy + thin content);
     // links still work and still pass link equity to the site.
     robots: { index: false, follow: true },
     openGraph: {
-      title: "我的 AI 塔羅占卜結果｜ArcanaPath",
+      title: "我的 AI 塔羅占卜結果｜塔羅安卡",
       description: `三張牌塔羅解讀：${q}`,
       url: `${appUrl}/r/${id}`,
       type: "article",
@@ -86,7 +87,7 @@ export default async function PublicSharePage({ params }: Props) {
               </span>
             </div>
             <span className="font-serif text-lg font-semibold tracking-widest" style={{ color: "#e9c349" }}>
-              ArcanaPath
+              塔羅安卡
             </span>
           </Link>
           <p className="font-sans text-xs" style={{ color: "rgba(154,171,184,0.5)", letterSpacing: "0.15em" }}>

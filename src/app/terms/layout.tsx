@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "服務條款",
-  description: "ArcanaPath 服務條款。",
+  description: "塔羅安卡服務條款。",
   alternates: { canonical: "/terms" },
 };
 

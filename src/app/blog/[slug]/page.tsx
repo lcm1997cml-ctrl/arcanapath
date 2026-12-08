@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const article = getBlogArticle(slug);
   if (!article) return { title: "文章不存在", robots: { index: false } };
   return {
-    title: { absolute: `${article.title}｜ArcanaPath 神諭博客` },
+    title: { absolute: `${article.title}｜塔羅安卡神諭博客` },
     description: article.excerpt,
     alternates: { canonical: `/blog/${slug}` },
     openGraph: { title: article.title, description: article.excerpt, type: "article", url: `/blog/${slug}` },

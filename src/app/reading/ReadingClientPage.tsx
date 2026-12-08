@@ -3,7 +3,7 @@
 // =============================================================
 // src/app/reading/ReadingClientPage.tsx
 // 4-phase flow: input → shuffle → fan-select → preview → submit
-// Design: updated to new ArcanaPath design system (Mockup 1 oracle style)
+// Design: updated to new 塔羅安卡 design system (Mockup 1 oracle style)
 // =============================================================
 
 import React, { useState, useCallback, useEffect, memo } from "react";
@@ -15,6 +15,7 @@ import TarotCard from "@/components/TarotCard";
 import TarotFan from "@/components/TarotFan";
 import TopNav from "@/components/TopNav";
 import SideNav from "@/components/SideNav";
+import { track } from "@/lib/analytics";
 
 // ─── Types ────────────────────────────────────────────────────
 
@@ -362,6 +363,7 @@ export default function ReadingClientPage() {
     setSubmittingMessage("牌陣已就緒…");
     setError("");
 
+    track("reading_started", { topic });
     try {
       const res = await fetch("/api/reading", {
         method: "POST",
@@ -372,7 +374,7 @@ export default function ReadingClientPage() {
       // Non-2xx = JSON error (auth / validation failures)
       if (!res.ok) {
         const data = await res.json().catch(() => ({ error: "發生錯誤，請重試" }));
-        if (data.unlockRequired) { setShowUnlockModal(true); setPhase("input"); return; }
+        if (data.unlockRequired) { track("limit_reached", { topic }); setShowUnlockModal(true); setPhase("input"); return; }
         if (typeof data.remainingFree === "number") {
           setRemainingFreeHint(data.remainingFree);
           try { localStorage.setItem("arcana_remaining_free", String(data.remainingFree)); } catch { /* ignore */ }
@@ -424,12 +426,13 @@ export default function ReadingClientPage() {
               }
               try { localStorage.setItem("arcana_last_reading_id", data.id); } catch { /* ignore */ }
               setLastReadingId(data.id);
+              track("reading_completed", { topic });
               finished = true;
               router.push(`/result/${data.id}`);
               break outer;
             } else if (data.type === "error") {
               finished = true;
-              if (data.unlockRequired) { setShowUnlockModal(true); setPhase("input"); break outer; }
+              if (data.unlockRequired) { track("limit_reached", { topic }); setShowUnlockModal(true); setPhase("input"); break outer; }
               setError(data.error ?? "發生錯誤，請重試");
               setPhase("preview");
               break outer;
@@ -471,6 +474,7 @@ export default function ReadingClientPage() {
 
   const startCreditsCheckout = useCallback(async () => {
     setCreditsCheckoutLoading(true);
+    track("checkout_started", { plan: "credits3", source: "reading" });
     try {
       const res = await fetch("/api/create-reading-credits-checkout", { method: "POST", cache: "no-store" });
       const data = await res.json();
@@ -490,6 +494,7 @@ export default function ReadingClientPage() {
         cache: "no-store",
       });
       const data = await res.json();
+      track("restore_access", { success: !!data?.restored, source: "reading" });
       if (!data?.ok) { setToast(data?.error ?? "恢復失敗"); return; }
       if (typeof data.remainingFreeCount === "number") {
         setRemainingFreeHint(data.remainingFreeCount);

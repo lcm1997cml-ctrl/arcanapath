@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { nanoid } from "nanoid";
+import { getClientIp, rateLimit } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -8,6 +9,10 @@ const CHECKOUT_KIND = "reading_credits";
 const HKD_CENTS = 900; // HK$9.00
 
 export async function POST(req: NextRequest) {
+  // Each call creates a Stripe Checkout Session; cap per IP to stop spam.
+  if (!rateLimit(`credits-checkout:ip:${getClientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "嘗試次數太多，請稍後再試。" }, { status: 429 });
+  }
   try {
     const secretKey = process.env.STRIPE_SECRET_KEY;
     if (!secretKey) {
@@ -30,7 +35,7 @@ export async function POST(req: NextRequest) {
             currency: "hkd",
             unit_amount: HKD_CENTS,
             product_data: {
-              name: "ArcanaPath · 3 次占卜額度",
+              name: "塔羅安卡 · 3 次占卜額度",
               description: "額外 3 次塔羅占卜（不影響完整報告解鎖）",
             },
           },

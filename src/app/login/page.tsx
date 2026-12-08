@@ -55,7 +55,7 @@ export default function LoginPage() {
             >
               <span className="material-symbols-outlined" style={{ fontSize: 18, color: "#e9c349", fontVariationSettings: "\'FILL\' 1" }}>auto_awesome</span>
             </div>
-            <span className="font-serif text-2xl font-semibold tracking-widest" style={{ color: "#e9c349" }}>ArcanaPath</span>
+            <span className="font-serif text-2xl font-semibold tracking-widest" style={{ color: "#e9c349" }}>塔羅安卡</span>
           </Link>
           <p className="font-sans text-xs" style={{ color: "rgba(154,171,184,0.5)" }}>管理員登入</p>
         </div>

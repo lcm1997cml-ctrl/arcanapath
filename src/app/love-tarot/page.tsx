@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ContentShell, FaqList, PageHeader, Panel, ReadingCta, Section, faqJsonLd } from "@/components/content/ContentShell";
+import { TopicLinks } from "@/components/content/CardTopicList";
 import { jsonLd } from "@/lib/seo/site";
 
 export const metadata: Metadata = {
@@ -96,7 +97,7 @@ export default function LoveTarotPage() {
       </Section>
 
       <Section title="三張牌如何解讀一段感情？">
-        <p>ArcanaPath 的感情占卜使用「過去・現在・未來」三張牌陣：</p>
+        <p>塔羅安卡的感情占卜使用「過去・現在・未來」三張牌陣：</p>
         <ul className="list-disc pl-5 space-y-1.5">
           <li><strong className="text-on-surface">過去</strong>：這段關係如何走到今天，有甚麼舊傷或模式。</li>
           <li><strong className="text-on-surface">現在</strong>：你們此刻真正的拉扯，例如信任、距離或期望落差。</li>
@@ -134,6 +135,7 @@ export default function LoveTarotPage() {
       </Section>
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(faqJsonLd(LOVE_FAQ)) }} />
+      <TopicLinks current="/love-tarot" />
     </ContentShell>
   );
 }

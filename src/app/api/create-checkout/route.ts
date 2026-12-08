@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
 import { nanoid } from "nanoid";
+import { getClientIp, rateLimit } from "@/lib/rateLimit";
 import { getReadingPaidState } from "@/lib/store";
 
 // Never cache — every checkout is unique
@@ -9,12 +10,16 @@ export const dynamic = "force-dynamic";
 const VISITOR_COOKIE = "arcana_visitor_id";
 
 const PLAN_CONFIG: Record<string, { amount: number; label: string; description: string }> = {
-  "19": { amount: 1900, label: "ArcanaPath · 單次完整塔羅解讀", description: "解鎖完整深度報告、核心訊息與三步行動建議" },
-  "39": { amount: 3900, label: "ArcanaPath · 三次完整塔羅解讀", description: "三份完整深度報告，適合多個問題" },
-  "88": { amount: 8800, label: "ArcanaPath · 30 日無限解讀", description: "30 天內無限次完整塔羅解讀" },
+  "19": { amount: 1900, label: "塔羅安卡 · 單次完整塔羅解讀", description: "解鎖完整深度報告、核心訊息與三步行動建議" },
+  "39": { amount: 3900, label: "塔羅安卡 · 三次完整塔羅解讀", description: "三份完整深度報告，適合多個問題" },
+  "88": { amount: 8800, label: "塔羅安卡 · 30 日無限解讀", description: "30 天內無限次完整塔羅解讀" },
 };
 
 export async function POST(req: NextRequest) {
+  // Each call creates a Stripe Checkout Session; cap per IP to stop spam.
+  if (!rateLimit(`checkout:ip:${getClientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return NextResponse.json({ error: "嘗試次數太多，請稍後再試。" }, { status: 429 });
+  }
   try {
     const secretKey = process.env.STRIPE_SECRET_KEY;
     if (!secretKey) {

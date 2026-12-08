@@ -762,7 +762,7 @@ export async function claimEmailBonusForVisitor(
   const today = new Date().toISOString().slice(0, 10);
   const supabase = getSupabaseAdmin();
 
-  console.log("[claimEmailBonus] email received:", normalizedEmail, "bonus_date:", today);
+  console.log("[claimEmailBonus] email received:", normalizedEmail.replace(/^(.).*(@.*)$/, "$1***$2"), "bonus_date:", today);
 
   const { data: alreadyRow, error: checkErr } = await supabase
     .from("lead_email_bonus")

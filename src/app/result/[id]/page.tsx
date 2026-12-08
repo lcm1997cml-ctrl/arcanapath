@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const q = (question || "塔羅牌解讀").replace(/\s+/g, " ").trim().slice(0, 60);
   return {
     title: `AI塔羅牌解讀｜${q}`,
-    description: "ArcanaPath 三張牌塔羅占卜結果：過去、現在、未來牌陣與 AI 塔羅解讀。",
+    description: "塔羅安卡三張牌塔羅占卜結果：過去、現在、未來牌陣與 AI 塔羅解讀。",
     // Personal readings: keep out of search results (privacy + thin content).
     robots: { index: false, follow: true },
     alternates: { canonical: `/result/${id}` },

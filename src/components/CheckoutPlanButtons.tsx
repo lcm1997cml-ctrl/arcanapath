@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { track } from "@/lib/analytics";
 
 type PlanValue = "19" | "39" | "88";
 
@@ -41,6 +42,7 @@ export default function CheckoutPlanButtons({
 
     setLoadingPlan(targetPlan);
     setError("");
+    track("checkout_started", { plan: String(targetPlan), source: "plan_buttons" });
     try {
       const res = await fetch("/api/create-checkout", {
         method: "POST",

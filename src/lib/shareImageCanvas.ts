@@ -19,7 +19,7 @@ export type ShareImagePayload = {
   interpretationBrief: string;
   /** Very short summary of the three-card spread */
   trioSummary: string;
-  /** e.g. arcanapath.com */
+  /** e.g. tarotanka.com */
   brandDomain: string;
 };
 
@@ -197,7 +197,7 @@ export async function renderShareImageToDataUrlAsync(payload: ShareImagePayload)
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "rgba(252, 211, 77, 0.95)";
   ctx.font = "600 32px ui-serif, Georgia, serif";
-  ctx.fillText("✦ ArcanaPath", W / 2, y);
+  ctx.fillText("✦ 塔羅安卡 Tarot Anka", W / 2, y);
   y += 40;
 
   ctx.fillStyle = "rgba(254, 243, 199, 0.88)";
@@ -412,6 +412,6 @@ export function buildShareImagePayloadFromReading(
     cards: cards.length ? cards : positions.map((p) => ({ position: p, name_zh: "—", reversed: false, imageFile: "" })),
     interpretationBrief,
     trioSummary,
-    brandDomain: brandDomain || "ArcanaPath",
+    brandDomain: brandDomain || "塔羅安卡",
   };
 }

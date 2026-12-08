@@ -2,7 +2,7 @@
 // src/components/ReadingSections.tsx
 //
 // Renders free reading + locked paid preview + paywall CTA.
-// Design: updated to new ArcanaPath design system.
+// Design: updated to new 塔羅安卡 design system.
 // Business logic preserved exactly.
 // =============================================================
 "use client";

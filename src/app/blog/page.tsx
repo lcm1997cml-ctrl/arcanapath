@@ -436,10 +436,10 @@ export default function BlogPage() {
               className="font-serif text-lg font-semibold"
               style={{ color: "#e9c349" }}
             >
-              ArcanaPath
+              塔羅安卡
             </span>
             <p className="font-sans text-xs" style={{ color: "rgba(154,171,184,0.5)" }}>
-              © 2024 ArcanaPath. 星辰指引。
+              © 2026 塔羅安卡 Tarot Anka. 星辰指引。
             </p>
           </div>
 

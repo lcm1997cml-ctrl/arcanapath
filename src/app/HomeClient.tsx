@@ -676,7 +676,7 @@ export default function HomeClient({ children }: { children?: React.ReactNode })
               color: "#e9c349",
             }}
           >
-            ArcanaPath
+            塔羅安卡
           </span>
           <p
             style={{
@@ -685,7 +685,7 @@ export default function HomeClient({ children }: { children?: React.ReactNode })
               color: "#c6c6cb",
             }}
           >
-            © 2025 ArcanaPath. 繁星引路。
+            © 2026 塔羅安卡 Tarot Anka. 繁星引路。
           </p>
         </div>
 
